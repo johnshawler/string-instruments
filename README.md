@@ -9,6 +9,7 @@ The look is the Tiny Diorama style from the 1950s set ([johnshawler/50s](https:/
 | Bell ringer | Stops |
 |---|---|
 | [`bell/1-6/`](bell/1-6/) | Slide 3 The Instrument Workshop · Slide 4 The Pitch Lab · Slide 5 Three Doors · Slide 6 The Time Museum |
+| [`bell/3-5/`](bell/3-5/) | Slide 3 The Instrument Workshop · Slide 4 The Pitch Lab · Slide 5 Three Doors |
 
 Slides 1 (title) and 2 (agenda) have no game; see `bell/deck.json`.
 
