@@ -1,0 +1,16 @@
+{
+  "deck": "String Instruments",
+  "name": "The String Quarter",
+  "hub": [
+    "THE STRING",
+    "QUARTER",
+    "BOW",
+    "PLUCK"
+  ],
+  "turnIn": "Take a screenshot here and attach it to your Schoology assignment.",
+  "file": "String-Instruments-Good-Vibrations.pptx",
+  "noGame": {
+    "1": "title slide (Good Vibrations: Meet the String Instrument Family)",
+    "2": "agenda (today’s big question and the four parts of the lesson)"
+  }
+}
