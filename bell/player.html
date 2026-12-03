@@ -34,7 +34,7 @@ button:disabled{cursor:default}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 #cv.hand{cursor:pointer}
 .ov{position:absolute;font-size:calc(var(--u) * 1.45)}
-.cap{left:2.2%;top:3.5%;max-width:62%;background:rgba(251,246,236,.96);border-radius:.8em;padding:.5em .8em .55em;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.cap{left:2.2%;top:3.5%;max-width:46%;background:rgba(251,246,236,.96);border-radius:.8em;padding:.5em .8em .55em;box-shadow:0 4px 14px rgba(0,0,0,.15)}
 .cap .k{display:block;font:600 .78em/1.1 "Fredoka";color:var(--accent);letter-spacing:.03em;text-transform:uppercase;margin-bottom:.2em}
 .cap .p{font:500 1.05em/1.25 "Fredoka"}
 .fb{right:2.2%;top:3.5%;max-width:34%;border-radius:.8em;padding:.45em .8em;font:500 1em/1.25 "Fredoka";color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none}
@@ -42,7 +42,12 @@ button:disabled{cursor:default}
 .fb.y{background:var(--good)} .fb.n{background:var(--bad)}
 .fb.show{display:block;animation:pop .35s ease-out}
 @keyframes pop{from{transform:translateY(-10px) scale(.92);opacity:0}}
-.tray{left:2%;right:2%;bottom:3%;display:flex;flex-wrap:wrap;gap:.45em;justify-content:center;align-items:center}
+/* the question panel: the question and its answer buttons together, in the upper-left corner */
+.tray{display:flex;flex-wrap:wrap;gap:.4em;justify-content:flex-start;align-items:center;margin-top:.5em}
+.tray:empty{display:none}
+.cap .opt{box-shadow:inset 0 0 0 1.5px #e0d3bf,0 2px 6px rgba(0,0,0,.12)}
+.cap .opt[aria-pressed="true"],.cap .opt.go{box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.cap .item{box-shadow:inset 0 0 0 1.5px #e0d3bf}
 .item{background:var(--card);border-radius:.7em;padding:.45em .8em;font:600 1.05em/1.2 "Fredoka";box-shadow:0 4px 12px rgba(0,0,0,.2);display:flex;align-items:center;gap:.5em;max-width:100%}
 .item i{width:1.1em;height:1.1em;border-radius:50%;flex:none;box-shadow:0 0 0 .22em #1d1f26}
 .opt{border:0;background:var(--card);border-radius:.7em;padding:.45em .85em;font:500 .98em/1.2 "Fredoka";box-shadow:0 3px 10px rgba(0,0,0,.18);transition:transform .08s}
@@ -98,9 +103,9 @@ textarea{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monospace,
   #wrap{flex-direction:column;align-items:center;justify-content:flex-start}
   #stage{width:100%;border-radius:0;overflow:visible}
   .ov{font-size:15px}
-  .cap{position:relative;left:auto;top:auto;max-width:none;margin:8px;box-shadow:none}
+  .cap{position:relative;left:auto;top:auto;max-width:none;margin:8px 8px 20px;box-shadow:none}
   .fb{position:fixed;top:8px;left:8px;right:8px;max-width:none;z-index:6}
-  .tray{position:relative;left:auto;right:auto;bottom:auto;margin:6px 8px 20px}
+  .tray{margin:8px 0 4px}
   #holder{width:100%}
   .screen{position:fixed;z-index:5;background:rgba(39,43,54,.45)}
 }
@@ -120,9 +125,8 @@ textarea{width:100%;min-height:110px;margin-top:10px;font:13px/1.4 ui-monospace,
         <div class="screen" id="title"><div class="sheet" id="titleSheet"></div></div>
         <div class="screen" id="card" hidden><div class="sheet" id="cardSheet"></div></div>
       </div>
-      <div class="ov cap" id="cap" hidden><span class="k" id="capK"></span><span class="p" id="capP"></span></div>
+      <div class="ov cap" id="cap" hidden><span class="k" id="capK"></span><span class="p" id="capP"></span><div class="tray" id="tray"></div></div>
       <div class="ov fb" id="fb" role="status" aria-live="polite"></div>
-      <div class="ov tray" id="tray"></div>
     </div>
   </div>
 </div>
@@ -245,7 +249,7 @@ sndLabel();
 const stage = $('#stage'), holder = $('#holder');
 function fit() {
   const stacked = window.matchMedia('(max-aspect-ratio: 5/4)').matches;
-  for (const id of ['cap', 'fb', 'tray']) { const el = $('#' + id); if (stacked) { if (el.parentElement !== holder) holder.appendChild(el); } else if (el.parentElement !== stage) stage.appendChild(el); }
+  for (const id of ['cap', 'fb']) {   /* the answer tray lives inside the caption, so it moves with it */ const el = $('#' + id); if (stacked) { if (el.parentElement !== holder) holder.appendChild(el); } else if (el.parentElement !== stage) stage.appendChild(el); }
   holder.style.display = stacked ? 'block' : 'contents';
   stage.style.setProperty('--u', stage.clientWidth / 100 + 'px');
 }
