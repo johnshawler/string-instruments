@@ -201,6 +201,10 @@ deploying a copy of that Worker with a new route and upstream.
 
 ## Traps already found
 
+- **Long bell ringers.** Past about 15 questions the score card switches to tighter text, and the slide blocks
+  flow into balanced columns, so it still fits a 1366×768 screen. Test the worst case: every question answered
+  wrong, so every line also shows "You answered". Play hints such as "Tap the shop." are left off the card.
+
 - **OneDrive files.** On macOS the shell cannot read files in the OneDrive folder ("Operation not
   permitted"), even after folder access is granted. Look for a copy on the Mac's own Desktop or in Downloads, or
   ask the teacher to copy the deck there.
