@@ -12,5 +12,8 @@
   "noGame": {
     "1": "title slide (Good Vibrations: Meet the String Instrument Family)",
     "2": "agenda (today’s big question and the four parts of the lesson)"
+  },
+  "kinds": {
+    "2-9": "Practice Test"
   }
 }

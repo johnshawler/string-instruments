@@ -4,6 +4,9 @@
     python3 tools/make_bell.py 1-7        slides 1 through 7
     python3 tools/make_bell.py 8-10
     python3 tools/make_bell.py 2,4,6      any list; ranges and lists can be mixed: 2-4,7
+    python3 tools/make_bell.py 2-9 --as "Practice Test"
+                                          what the page calls itself (default "Bell ringer"). The choice is saved in
+                                          bell/deck.json under "kinds", so recompiling that set keeps it.
 
 Writes bell/<slides>/index.html: one self-contained page with the kit, the world and the games for those slides
 (slides without a game, such as title slides, are skipped and reported). Also rewrites bell/index.html, the list of
@@ -33,9 +36,14 @@ def label(slides):
 
 
 def main():
-    if len(sys.argv) != 2:
+    args = sys.argv[1:]
+    kind = None
+    if '--as' in args:
+        i = args.index('--as'); kind = ' '.join(args[i + 1:i + 2]).strip(); del args[i:i + 2]
+        if not kind: sys.exit('Say what to call it, for example: --as "Practice Test"')
+    if len(args) != 1:
         sys.exit(__doc__)
-    spec = sys.argv[1]
+    spec = args[0]
     slides = parse(spec)
     deck = json.load(open('bell/deck.json'))
     games = {int(re.search(r'slide-(\d+)\.js$', p).group(1)): p for p in glob.glob('games/slide-*.js')}
@@ -45,15 +53,21 @@ def main():
         sys.exit(f'No games for {label(slides)}. Games exist for slides: {sorted(games)}')
     ident = re.sub(r'[^0-9,-]', '', spec).replace(',', '_')
     lab = label(slides)
+    kinds = deck.setdefault('kinds', {})
+    if kind:
+        if kind.lower() == 'bell ringer': kinds.pop(ident, None)
+        else: kinds[ident] = kind
+        json.dump(deck, open('bell/deck.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2); open('bell/deck.json', 'a').write('\n')
+    kind = kinds.get(ident, 'Bell ringer')
     parts = ''
     for f in ['lib/stage.js', 'lib/sound.js', 'bell/world.js'] + [games[n] for n in use]:
         code = open(f, encoding='utf-8').read()
         assert '</script' not in code, f
         parts += f'<script>(window.__parts = window.__parts || []).push(function () {{\n{code}\n}});</script>\n'
-    config = {'id': ident, 'deck': deck['deck'], 'name': deck.get('name', 'Bell ringer'), 'hub': deck.get('hub'), 'turnIn': deck.get('turnIn'), 'label': lab, 'slides': use}
+    config = {'id': ident, 'deck': deck['deck'], 'name': deck.get('name', 'Bell ringer'), 'hub': deck.get('hub'), 'turnIn': deck.get('turnIn'), 'label': lab, 'kind': kind, 'slides': use}
     page = open('bell/player.html', encoding='utf-8').read()
-    page = page.replace('<!--TITLE-->', f'Bell ringer · {lab}')
-    page = page.replace('<!--HEADING-->', f'{deck["deck"]}<small>Bell ringer · {lab}</small>')
+    page = page.replace('<!--TITLE-->', f'{kind} · {lab}').replace('This bell ringer needs', f'This {kind.lower()} needs').replace('A graded bell ringer:', f'A graded {kind.lower()}:')
+    page = page.replace('<!--HEADING-->', f'{deck["deck"]}<small>{kind} · {lab}</small>')
     page = re.sub(r'/\*CONFIG\*/.*?/\*END\*/', lambda m: json.dumps(config), page, count=1, flags=re.S)
     page = page.replace('<!--PARTS-->', parts)
     os.makedirs(f'bell/{ident}', exist_ok=True)
@@ -62,7 +76,7 @@ def main():
     # questions per game, read from the game files (each question has an id: 'qN' line)
     count = sum(len(re.findall(r"\bid: 'q\d+'", open(games[n], encoding='utf-8').read())) for n in use)
     why = deck.get('noGame', {})
-    print(f'bell/{ident}/index.html  {lab}: {len(use)} games, {count} questions, {len(page) // 1000} KB')
+    print(f'bell/{ident}/index.html  {kind} · {lab}: {len(use)} games, {count} questions, {len(page) // 1000} KB')
     for n in skipped:
         print(f'  slide {n}: no game ({why.get(str(n), "no games/slide-%02d.js yet" % n)})')
 
@@ -70,7 +84,7 @@ def main():
     rows = []
     for d in sorted(glob.glob('bell/*/index.html'), key=lambda p: [int(x) for x in re.findall(r'\d+', p)]):
         name = d.split('/')[1]
-        rows.append(f'<li><a href="{name}/">{name.replace("_", ", ")}</a></li>')
+        rows.append(f'<li><a href="{name}/">{name.replace("_", ", ")}</a>{" · " + kinds[name] if name in kinds else ""}</li>')
     open('bell/index.html', 'w', encoding='utf-8').write(
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
         f'<title>Bell ringers</title><style>body{{font:18px/1.5 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;background:#b4d2de;color:#272b36}}'

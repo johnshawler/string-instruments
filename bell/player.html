@@ -281,8 +281,8 @@ let busy = false;
 
 function titleScreen() {
   const n = QS.length, back = store.started && !store.finished;
-  $('#titleSheet').innerHTML = `<h2 class="fd"><span>${esc(CONFIG.name || 'Bell ringer')}</span></h2>
-    <p class="soft">Bell ringer · ${esc(CONFIG.deck)} · ${esc(CONFIG.label)}</p>
+  $('#titleSheet').innerHTML = `<h2 class="fd"><span>${esc(CONFIG.name || CONFIG.kind || 'Bell ringer')}</span></h2>
+    <p class="soft">${esc(CONFIG.kind || 'Bell ringer')} · ${esc(CONFIG.deck)} · ${esc(CONFIG.label)}</p>
     <p>Drive the little town on the turntable, one stop per slide. <b>${n} questions</b>, each marked <b>correct or incorrect</b> on your first try.</p>
     ${back ? `<p><b>Welcome back, ${esc(store.name)}</b><br>You have answered ${Object.keys(store.answers).length} of ${n}.</p><div class="row"><button class="big" id="go">Keep going ▶</button></div>`
       : `<label for="nm">Your name <span class="soft" style="font-weight:400">(first name and last initial)</span></label>
@@ -402,7 +402,7 @@ function finale() {
 // ---------------------------------------------------------------- the score card
 function resultsText() {
   const n = QS.length, c = QS.filter((x) => store.answers[x.id] && store.answers[x.id].ok).length;
-  const lines = [`${CONFIG.deck}: bell ringer (${CONFIG.label})`, `Name: ${store.name}`, `Finished: ${new Date(store.finished || Date.now()).toLocaleString()}`, `Attempt: ${store.attempt}`, `Score: ${c} of ${n} correct (${Math.round(c / n * 100)}%)`, ''];
+  const lines = [`${CONFIG.deck}: ${(CONFIG.kind || 'Bell ringer').toLowerCase()} (${CONFIG.label})`, `Name: ${store.name}`, `Finished: ${new Date(store.finished || Date.now()).toLocaleString()}`, `Attempt: ${store.attempt}`, `Score: ${c} of ${n} correct (${Math.round(c / n * 100)}%)`, ''];
   QS.forEach((x, i) => { const a = store.answers[x.id]; lines.push(`${i + 1}. ${a && a.ok ? 'correct' : 'incorrect'} - ${summary(x.q)}${a && !a.ok ? ` (answered: ${said(x.q, a.value)})` : ''}`); });
   return lines.join('\n');
 }

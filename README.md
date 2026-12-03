@@ -10,7 +10,7 @@ The look is the Tiny Diorama style from the 1950s set ([johnshawler/50s](https:/
 |---|---|
 | [`bell/1-6/`](bell/1-6/) | Slide 3 The Instrument Workshop · Slide 4 The Pitch Lab · Slide 5 Three Doors · Slide 6 The Time Museum |
 | [`bell/3-5/`](bell/3-5/) | Slide 3 The Instrument Workshop · Slide 4 The Pitch Lab · Slide 5 Three Doors |
-| [`bell/2-9/`](bell/2-9/) | Slides 3–6 as above · Slide 7 Cremona Workshops · Slide 8 The String Section · Slide 9 Biggest Team |
+| [`bell/2-9/`](bell/2-9/) (a **Practice Test**; short link <https://johnshawler.com/strings/2-9>) | Slides 3–6 as above · Slide 7 Cremona Workshops · Slide 8 The String Section · Slide 9 Biggest Team |
 
 Slides 1 (title) and 2 (agenda) have no game; see `bell/deck.json`.
 
@@ -26,6 +26,15 @@ When the class has covered, say, slides 7–9:
    ```
 
 3. Test the result (serve the repo with `python3 -m http.server` and open `bell/7-9/`), then commit and push to `main`.
+
+## Practice tests and short links
+
+- To call a page a practice test instead of a bell ringer, compile it with `--as`:
+  `python3 tools/make_bell.py 2-9 --as "Practice Test"`. The choice is saved in `bell/deck.json` under `kinds`, so
+  recompiling that set keeps it.
+- `johnshawler.com/strings/<slides>` forwards to `bell/<slides>/` through the `string-instruments` Cloudflare Worker
+  in `tools/worker/` (route `johnshawler.com/strings/*`). Deploy or update it from that folder with
+  `npx wrangler deploy`. Every compiled page works at the short link once the Worker is deployed.
 
 ## Files
 

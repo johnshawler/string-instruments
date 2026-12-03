@@ -1,0 +1,12 @@
+{
+  // The "string-instruments" Worker forwards johnshawler.com/strings/<slides> to the compiled page in the
+  // johnshawler/string-instruments repository, published by GitHub Pages at
+  // johnshawler.github.io/string-instruments/bell/<slides>/. The route only covers /strings/*, so the rest of
+  // johnshawler.com is not touched. Deploy from this folder: npx wrangler deploy
+  "name": "string-instruments",
+  "main": "src/index.js",
+  "account_id": "2d73d5268dae20c95060c5c73f540af4",
+  "compatibility_date": "2026-11-18",
+  "workers_dev": false,
+  "routes": [{ "pattern": "johnshawler.com/strings/*", "zone_name": "johnshawler.com" }]
+}
